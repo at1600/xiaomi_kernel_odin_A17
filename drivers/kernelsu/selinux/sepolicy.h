@@ -2,26 +2,17 @@
 #define __KSU_H_SEPOLICY
 
 #include <linux/types.h>
-#include <linux/version.h>
 
 #include "ss/policydb.h"
 
-#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 10, 0)
-/*
- * 5.4 keeps a single policydb in selinux_state.ss. This mirror type only
- * exists so the shared headers and helpers keep a consistent signature; no
- * instance is ever pointed at live policy on this kernel.
- */
-struct selinux_policy {
-    struct policydb policydb;
-    struct sidtab *sidtab;
-    u32 latest_granting;
-};
-#endif
+int ksu_dup_policydb(struct policydb *old_db, struct policydb *new_db);
+void ksu_destroy_policydb(struct policydb *db);
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0) || defined(KSU_COMPAT_HAS_POLICY_MUTEX)
 struct selinux_policy *ksu_dup_sepolicy(struct selinux_policy *old_pol);
 
 void ksu_destroy_sepolicy(struct selinux_policy *orig);
+#endif
 
 // Operation on types
 bool ksu_type(struct policydb *db, const char *name, const char *attr);

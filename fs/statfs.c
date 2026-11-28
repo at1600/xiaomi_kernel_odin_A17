@@ -10,7 +10,7 @@
 #include <linux/uaccess.h>
 #include <linux/compat.h>
 #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
-#include <linux/susfs.h>
+#include <linux/susfs_def.h>
 #include "mount.h"
 #endif
 #include "internal.h"

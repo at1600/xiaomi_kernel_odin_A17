@@ -31,7 +31,7 @@
 #include <linux/fs_context.h>
 #include <linux/shmem_fs.h>
 #if defined(CONFIG_KSU_SUSFS_SUS_MOUNT) || defined(CONFIG_KSU_SUSFS_TRY_UMOUNT)
-#include <linux/susfs.h>
+#include <linux/susfs_def.h>
 #endif
 #include "pnode.h"
 #include "internal.h"
@@ -1099,30 +1099,6 @@ bypass_orig_flow:
 			rcu_read_unlock();
 			put_mnt_ns(mnt_ns);
 		}
-	}
-#endif
-
-#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
-	// If caller process is zygote, then it is a normal mount, so we just reorder the mnt_id
-	if (susfs_is_current_zygote_domain()) {
-		mnt->mnt.susfs_mnt_id_backup = mnt->mnt_id;
-		mnt->mnt_id = current->susfs_last_fake_mnt_id++;
-	}
-#endif
-
-#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
-	// If caller process is zygote, then it is a normal mount, so we just reorder the mnt_id
-	if (susfs_is_current_zygote_domain()) {
-		mnt->mnt.susfs_mnt_id_backup = mnt->mnt_id;
-		mnt->mnt_id = current->susfs_last_fake_mnt_id++;
-	}
-#endif
-
-#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
-	// If caller process is zygote, then it is a normal mount, so we just reorder the mnt_id
-	if (susfs_is_current_zygote_domain()) {
-		mnt->mnt.susfs_mnt_id_backup = mnt->mnt_id;
-		mnt->mnt_id = current->susfs_last_fake_mnt_id++;
 	}
 #endif
 
@@ -2486,8 +2462,6 @@ retry:
 		}
 		return mp;
 	}
-
-
 	namespace_unlock();
 	inode_unlock(path->dentry->d_inode);
 	path_put(path);
@@ -3585,6 +3559,7 @@ struct mnt_namespace *copy_mnt_ns(unsigned long flags, struct mnt_namespace *ns,
 	struct mount *old;
 	struct mount *new;
 	int copy_flags;
+
 #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
 	bool is_zygote_pid = susfs_is_current_zygote_domain();
 	int last_entry_mnt_id = 0;

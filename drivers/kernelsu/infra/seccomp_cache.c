@@ -1,6 +1,7 @@
 #include <linux/version.h>
+
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0)
 #include <linux/fs.h>
-#include <linux/nsproxy.h>
 #include <linux/sched/task.h>
 #include <linux/uaccess.h>
 #include <linux/filter.h>
@@ -8,25 +9,6 @@
 #include "klog.h" // IWYU pragma: keep
 #include "infra/seccomp_cache.h"
 
-#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 9, 0)
-/*
- * 5.4 has no per-arch action cache inside struct seccomp_filter and no
- * SECCOMP_ARCH_NATIVE_NR. Rebuilding the private struct here would collide
- * with the real definition, so the cache helpers degrade to no-ops. The
- * syscall hook still runs; only the seccomp fast-path allow shortcut is lost.
- */
-void ksu_seccomp_clear_cache(struct seccomp_filter *filter, int nr)
-{
-    (void)filter;
-    (void)nr;
-}
-
-void ksu_seccomp_allow_cache(struct seccomp_filter *filter, int nr)
-{
-    (void)filter;
-    (void)nr;
-}
-#else
 struct action_cache {
     DECLARE_BITMAP(allow_native, SECCOMP_ARCH_NATIVE_NR);
 #ifdef SECCOMP_ARCH_COMPAT
@@ -82,4 +64,4 @@ void ksu_seccomp_allow_cache(struct seccomp_filter *filter, int nr)
     }
 #endif
 }
-#endif /* < 5.9.0 */
+#endif
