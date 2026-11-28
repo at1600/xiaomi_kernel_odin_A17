@@ -1,0 +1,13 @@
+--- fs/readdir.c
++++ fs/readdir.c
+@@ -22,6 +22,10 @@
+ #include <linux/compat.h>
+ #include <linux/uaccess.h>
+ 
++#ifdef CONFIG_KSU_SUSFS
++#include <linux/susfs.h>
++#endif
++
+ #include <asm/unaligned.h>
+ 
+ /*
